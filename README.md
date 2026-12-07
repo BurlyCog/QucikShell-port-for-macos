@@ -1,4 +1,4 @@
-# QS for macOS
+# QuickShell port for macOS
 
 ## Overview
 
