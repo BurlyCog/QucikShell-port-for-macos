@@ -128,7 +128,7 @@ CGWindowLevel levelFor(PanelLayer layer) {
 	switch (layer) {
 	case PanelLayer::Desktop: return 7;
 	case PanelLayer::Bottom: return CGWindowLevelForKey(kCGDesktopIconWindowLevelKey);
-	case PanelLayer::Top: return 24; // Below MenuBarAgent (25), above normal application windows
+	case PanelLayer::Top: return 20; // Below MenuBarAgent (25), above normal application windows
 	case PanelLayer::Overlay: return CGShieldingWindowLevel() + 1;
 	}
 
