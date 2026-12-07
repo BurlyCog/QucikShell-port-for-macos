@@ -10,6 +10,8 @@
 #include <qnamespace.h>
 #include <qobject.h>
 #include <qpoint.h>
+#include <qpointer.h>
+
 #include <qqmlcontext.h>
 #include <qqmlengine.h>
 #include <qqmlinfo.h>
@@ -221,10 +223,10 @@ void ProxyWindowBase::connectWindow() {
 }
 
 void ProxyWindowBase::completeWindow() {
-	if (this->mScreen != nullptr && this->window->screen() != this->mScreen) {
-		if (this->window->isVisible()) this->window->setVisible(false);
-		this->window->setScreen(this->mScreen);
-	}
+    if (this->mScreen && this->window->screen() != this->mScreen.data()) {
+        if (this->window->isVisible()) this->window->setVisible(false);
+        this->window->setScreen(this->mScreen.data());
+    }
 
 	this->trySetWidth(this->implicitWidth());
 	this->trySetHeight(this->implicitHeight());
@@ -401,7 +403,7 @@ void ProxyWindowBase::setScreen(QuickshellScreenInfo* screen) {
 	auto newMScreen = this->mScreen != qscreen;
 
 	if (this->mScreen && newMScreen) {
-		QObject::disconnect(this->mScreen, nullptr, this, nullptr);
+		QObject::disconnect(this->mScreen.data(), nullptr, this, nullptr);
 	}
 
 	auto* oldScreen = this->qscreen();
@@ -419,7 +421,12 @@ void ProxyWindowBase::setScreen(QuickshellScreenInfo* screen) {
 	}
 
 	if (qscreen && newMScreen) {
-		QObject::connect(this->mScreen, &QObject::destroyed, this, &ProxyWindowBase::onScreenDestroyed);
+		QObject::connect(
+			this->mScreen.data(),
+			&QObject::destroyed,
+			this,
+			&ProxyWindowBase::onScreenDestroyed
+		);
 	}
 }
 
@@ -427,7 +434,7 @@ void ProxyWindowBase::onScreenDestroyed() { this->mScreen = nullptr; }
 
 QScreen* ProxyWindowBase::qscreen() const {
 	if (this->window) return this->window->screen();
-	if (this->mScreen) return this->mScreen;
+	if (this->mScreen) return this->mScreen.data();
 	return QGuiApplication::primaryScreen();
 }
 
@@ -505,9 +512,9 @@ void ProxyWindowBase::setUpdatesEnabled(bool updatesEnabled) {
 }
 
 qreal ProxyWindowBase::devicePixelRatio() const {
-	if (this->window != nullptr) return this->window->devicePixelRatio();
-	if (this->mScreen != nullptr) return this->mScreen->devicePixelRatio();
-	return 1.0;
+    if (this->window != nullptr) return this->window->devicePixelRatio();
+    if (this->mScreen) return this->mScreen->devicePixelRatio();
+    return 1.0;
 }
 
 void ProxyWindowBase::onMaskChanged() {

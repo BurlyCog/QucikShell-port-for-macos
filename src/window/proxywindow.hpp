@@ -1,5 +1,5 @@
 #pragma once
-
+#include <qpointer.h>
 #include <functional>
 
 #include <qcolor.h>
@@ -189,7 +189,7 @@ private slots:
 
 protected:
 	bool mVisible = true;
-	QScreen* mScreen = nullptr;
+	QPointer<QScreen> mScreen = nullptr;
 	QColor mColor = Qt::white;
 	PendingRegion* mMask = nullptr;
 	ProxiedWindow* window = nullptr;
